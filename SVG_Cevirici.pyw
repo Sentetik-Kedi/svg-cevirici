@@ -1,4 +1,4 @@
-# SVG Çevirici 2.0: resmi sade, düz renkli SVG dosyasına çeviren pencereli program.
+# SVG Çevirici 2.1: resmi sade, düz renkli SVG dosyasına çeviren pencereli program.
 # Lisans: MIT (LICENSE dosyasına bak)
 #
 # Kurulum (bir kere):  py -m pip install -r requirements.txt
@@ -17,6 +17,144 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+SURUM = "2.1"
+
+# Programdaki bütün yazılar. Yeni dil eklemek için bir bölüm daha açıp aynı adları çevir.
+METIN = {
+    "tr": {
+        "dil_adi": "Türkçe",
+        "baslik": "SVG Çevirici",
+        "eksik_baslik": "Eksik araç var",
+        "eksik": "Eksik olan: {ad}\n\nPowerShell'i açıp şu komutu çalıştır, "
+                 "sonra programı yeniden aç:\n\n{komut}",
+        "sec": "1. Resim Seç",
+        "cevir": "2. Çevir",
+        "kaydet": "3. SVG Kaydet",
+        "ac": "Kaydedileni Aç",
+        "hazir_ayarlar": "Hazır ayarlar",
+        "h_cizgi": "Çizgi Roman",
+        "h_detay": "Detaylı",
+        "h_sade": "Çok Sade",
+        "h_logo": "Logo",
+        "a_sadelik": "Sadelik",
+        "a_sadelik_not": "Sağa: sade   Sola: detaylı",
+        "a_renk": "Renk sayısı",
+        "a_renk_not": "En fazla kaç renk olsun",
+        "a_leke": "Leke temizleme",
+        "a_leke_not": "Sağa: küçük noktalar silinir",
+        "a_kenar": "Kenar temizleme",
+        "a_kenar_not": "Tırtıklı kenarları düzeltir",
+        "sigdir": "Tamamını Göster",
+        "kutu": "Yüzü Koru",
+        "kutu_acik": "Önce resmine kutu çiz",
+        "kutu_sil": "Kutuları Sil",
+        "once": "Önce",
+        "sonra": "Sonra",
+        "bos_once": "Resim burada görünecek",
+        "bos_sonra": "Sonuç burada görünecek",
+        "d_basla": "Başlamak için bir resim seç.",
+        "d_hazir": "{ad} hazır. Şimdi Çevir düğmesine bas.",
+        "d_hazirlik": "Resim hazırlanıyor, ilk seferde biraz sürer...",
+        "d_kenar": "Kenarlar temizleniyor...",
+        "d_inceleme": "Renkler inceleniyor...",
+        "d_birlestirme": "Yakın tonlar birleştiriliyor...",
+        "d_renk": "Renkler düzleştiriliyor...",
+        "d_svg": "SVG hazırlanıyor...",
+        "d_bitti": "Bitti: {sekil} şekil, {boyut}. Beğendiysen SVG Kaydet düğmesine bas.",
+        "d_hata": "Bir hata oldu.",
+        "d_kaydedildi": "Kaydedildi: {yol}",
+        "d_kutu_modu": "Soldaki resimde, detaylı kalsın istediğin yerin (mesela yüzün) "
+                       "üstüne fareyle kutu çiz.",
+        "d_kutu_eklendi": "Kutu eklendi, orası detaylı kalacak. Çevir düğmesine bas.",
+        "d_kutu_silindi": "Kutular silindi. Yeni sonuç için Çevir düğmesine bas.",
+        "p_sec": "Çevrilecek resmi seç",
+        "p_resimler": "Resimler",
+        "p_hepsi": "Tüm dosyalar",
+        "p_kaydet": "SVG dosyasını kaydet",
+        "p_svg": "SVG dosyası",
+        "ek": "_sade",
+        "hata": "Hata",
+        "acilmadi_baslik": "Resim açılamadı",
+        "acilmadi": "Bu dosya resim olarak açılamadı.\n\n{hata}",
+        "kaydedilemedi": "Kaydedilemedi",
+        "dosya_acilmadi": "Açılamadı",
+        "kapat_baslik": "Kaydedilmedi",
+        "kapat": "Son çevirdiğin SVG'yi kaydetmedin.\nYine de kapatılsın mı?",
+    },
+    "en": {
+        "dil_adi": "English",
+        "baslik": "SVG Converter",
+        "eksik_baslik": "Missing component",
+        "eksik": "Missing: {ad}\n\nOpen PowerShell, run this command, "
+                 "then start the program again:\n\n{komut}",
+        "sec": "1. Open Image",
+        "cevir": "2. Convert",
+        "kaydet": "3. Save SVG",
+        "ac": "Open Saved File",
+        "hazir_ayarlar": "Presets",
+        "h_cizgi": "Comic",
+        "h_detay": "Detailed",
+        "h_sade": "Very Simple",
+        "h_logo": "Logo",
+        "a_sadelik": "Simplicity",
+        "a_sadelik_not": "Right: simpler   Left: more detail",
+        "a_renk": "Colors",
+        "a_renk_not": "Maximum number of colors",
+        "a_leke": "Speck removal",
+        "a_leke_not": "Right: removes small dots",
+        "a_kenar": "Edge cleanup",
+        "a_kenar_not": "Smooths jagged edges",
+        "sigdir": "Show All",
+        "kutu": "Protect Face",
+        "kutu_acik": "Draw a box on Before",
+        "kutu_sil": "Clear Boxes",
+        "once": "Before",
+        "sonra": "After",
+        "bos_once": "Your image will appear here",
+        "bos_sonra": "The result will appear here",
+        "d_basla": "Open an image to start.",
+        "d_hazir": "{ad} is ready. Now press Convert.",
+        "d_hazirlik": "Preparing the image, the first run takes a while...",
+        "d_kenar": "Cleaning edges...",
+        "d_inceleme": "Analyzing colors...",
+        "d_birlestirme": "Merging similar tones...",
+        "d_renk": "Flattening colors...",
+        "d_svg": "Building the SVG...",
+        "d_bitti": "Done: {sekil} shapes, {boyut}. If you like it, press Save SVG.",
+        "d_hata": "Something went wrong.",
+        "d_kaydedildi": "Saved: {yol}",
+        "d_kutu_modu": "On the left image, draw a box over the part that should keep "
+                       "its detail (a face, for example).",
+        "d_kutu_eklendi": "Box added, that area will keep its detail. Press Convert.",
+        "d_kutu_silindi": "Boxes cleared. Press Convert for a new result.",
+        "p_sec": "Choose an image to convert",
+        "p_resimler": "Images",
+        "p_hepsi": "All files",
+        "p_kaydet": "Save the SVG file",
+        "p_svg": "SVG file",
+        "ek": "_simple",
+        "hata": "Error",
+        "acilmadi_baslik": "Could not open the image",
+        "acilmadi": "This file could not be opened as an image.\n\n{hata}",
+        "kaydedilemedi": "Could not save",
+        "dosya_acilmadi": "Could not open",
+        "kapat_baslik": "Not saved",
+        "kapat": "You have not saved your last SVG.\nClose anyway?",
+    },
+}
+
+
+def sistem_dili():
+    """Windows'un dili ya da bölge ayarı Türkçe ise Türkçe, değilse İngilizce."""
+    try:
+        import ctypes
+        pencere = ctypes.windll.kernel32
+        kodlar = (pencere.GetUserDefaultUILanguage(), pencere.GetUserDefaultLCID())
+        return "tr" if any(kod & 0x3FF == 0x1F for kod in kodlar) else "en"
+    except (ImportError, AttributeError, OSError):
+        return "tr" if os.environ.get("LANG", "").startswith("tr") else "en"
+
+
 try:
     import cv2
     import numpy as np
@@ -25,10 +163,10 @@ try:
 except ImportError as hata:
     pencere = tk.Tk()
     pencere.withdraw()
-    messagebox.showerror(
-        "Eksik araç var",
-        f"Eksik olan: {hata.name}\n\nPowerShell'i açıp şu komutu çalıştır, sonra programı yeniden aç:\n\n"
-        "py -m pip install vtracer==1.0.0 pillow numpy opencv-python-headless")
+    m = METIN[sistem_dili()]
+    messagebox.showerror(m["eksik_baslik"], m["eksik"].format(
+        ad=hata.name,
+        komut="py -m pip install vtracer==1.0.0 pillow numpy opencv-python-headless"))
     sys.exit(1)
 
 BIRLESTIRME = 9000.0
@@ -40,10 +178,10 @@ KORUMA_ESIGI = BIRLESTIRME * 3.0 ** -2
 VARSAYILAN = {"sadelik": 5, "renk": 40, "leke": 24, "kenar": 3}
 SINIR = {"sadelik": (1, 10), "renk": (2, 64), "leke": (0, 150), "kenar": (0, 5)}
 HAZIR_AYARLAR = {
-    "Çizgi Roman": dict(VARSAYILAN),
-    "Detaylı": {"sadelik": 2, "renk": 64, "leke": 8, "kenar": 3},
-    "Çok Sade": {"sadelik": 7, "renk": 32, "leke": 40, "kenar": 3},
-    "Logo": {"sadelik": 6, "renk": 12, "leke": 24, "kenar": 4},
+    "cizgi": dict(VARSAYILAN),
+    "detay": {"sadelik": 2, "renk": 64, "leke": 8, "kenar": 3},
+    "sade": {"sadelik": 7, "renk": 32, "leke": 40, "kenar": 3},
+    "logo": {"sadelik": 6, "renk": 12, "leke": 24, "kenar": 4},
 }
 AYAR_DOSYASI = Path(os.environ.get("APPDATA") or Path.home()) / "SVG Cevirici" / "ayarlar.json"
 
@@ -223,9 +361,9 @@ def hazirla(im, kenar, bildir):
     resim = cv2.cvtColor(np.array(kucuk), cv2.COLOR_RGB2BGR)
     resim = cv2.bilateralFilter(resim, 9, 30, 5)
     resim = cv2.resize(resim, None, fx=BUYUTME, fy=BUYUTME, interpolation=cv2.INTER_CUBIC)
-    bildir("Kenarlar temizleniyor...")
+    bildir("d_kenar")
     resim = kenar_temizle(resim, kenar)
-    bildir("Renkler inceleniyor...")
+    bildir("d_inceleme")
     lab = cv2.cvtColor(resim, cv2.COLOR_BGR2LAB).astype(np.float32) * AGIRLIK
     ornek = lab[::7, ::7].reshape(-1, 3).copy()
     cv2.setRNGSeed(1)
@@ -253,11 +391,11 @@ def cevir(boyut, hazir, ayar, kutular, bildir):
     """Bölgeleri birleştirir, renkleri azaltır; (svg yazısı, önizleme, şekil sayısı) verir."""
     lab, bolge, adet = hazir
     sadelik = 3.0 ** ((ayar["sadelik"] - 5) / 2)
-    bildir("Yakın tonlar birleştiriliyor...")
+    bildir("d_birlestirme")
     bolge, adet = birlestir(bolge, adet, lab, BIRLESTIRME * sadelik,
                             ayar["leke"] * BUYUTME ** 2,
                             korunan_bolgeler(bolge, adet, kutular))
-    bildir("Renkler düzleştiriliyor...")
+    bildir("d_renk")
     sira = np.argsort(bolge.ravel(), kind="stable")
     sinir = np.r_[0, np.cumsum(np.bincount(bolge.ravel(), minlength=adet))]
     duz = lab.reshape(-1, 3)[sira]
@@ -269,7 +407,7 @@ def cevir(boyut, hazir, ayar, kutular, bildir):
     boya = np.clip(np.rint(palet / AGIRLIK), 0, 255).astype(np.uint8)
     boya = cv2.cvtColor(boya[None], cv2.COLOR_LAB2RGB)[0]
     sonuc = Image.fromarray(boya[en_yakin(renk, palet)][bolge])
-    bildir("SVG hazırlanıyor...")
+    bildir("d_svg")
     veri = io.BytesIO()
     sonuc.save(veri, "PNG", compress_level=1)
     v = vtracer.Config(filter_speckle=8, color_precision=8, layer_difference=0,
@@ -285,7 +423,6 @@ def cevir(boyut, hazir, ayar, kutular, bildir):
 
 ZEMIN, PANEL, YAZI, SOLUK, MAVI = "#1b1e27", "#262a36", "#f2f4f8", "#b4bccb", "#2f6fed"
 GRI, SARI = "#3a4050", "#ffd23f"
-KUTU_YAZI = "Yüzü Koru"
 
 
 class Program:
@@ -302,9 +439,11 @@ class Program:
         self.surukle = None
         self.yeni_kutu = None
         self.klasor = ""
+        self.dil = sistem_dili()
+        self.yazilar = []          # (pencere parçası, yazının adı): dil değişince yenilenir
+        self.son_durum = ("d_basla", {})
         self.gorunumu_sifirla()
 
-        kok.title("SVG Çevirici 2")
         kok.configure(bg=ZEMIN)
         en = min(1500, kok.winfo_screenwidth() - 60)
         boy = min(920, kok.winfo_screenheight() - 110)
@@ -318,15 +457,17 @@ class Program:
 
         ust = tk.Frame(kok, bg=ZEMIN)
         ust.pack(fill="x", padx=16, pady=(12, 8))
-        self.d_sec = self.dugme(ust, "1. Resim Seç", self.sec)
-        self.d_cevir = self.dugme(ust, "2. Çevir", self.baslat)
-        self.d_kaydet = self.dugme(ust, "3. SVG Kaydet", self.kaydet)
-        self.d_ac = self.dugme(ust, "Kaydedileni Aç", self.ac)
+        self.d_sec = self.dugme(ust, "sec", self.sec)
+        self.d_cevir = self.dugme(ust, "cevir", self.baslat)
+        self.d_kaydet = self.dugme(ust, "kaydet", self.kaydet)
+        self.d_ac = self.dugme(ust, "ac", self.ac)
+        self.d_dil = self.dugme(ust, "", self.dil_degis)
+        self.d_dil.pack_configure(side="right", padx=0)
 
         alt = tk.Frame(kok, bg=ZEMIN)
         alt.pack(side="bottom", fill="x", padx=16, pady=(6, 12))
         self.cubuk = ttk.Progressbar(alt, mode="indeterminate", length=220)
-        self.durum = tk.Label(alt, text="Başlamak için bir resim seç.", bg=ZEMIN, fg=YAZI,
+        self.durum = tk.Label(alt, bg=ZEMIN, fg=YAZI,
                               font=("Segoe UI", 14), anchor="w")
         self.durum.pack(side="left", fill="x", expand=True)
 
@@ -336,53 +477,90 @@ class Program:
         self.resim_paneli(orta)
 
         self.ayarlari_yukle()
-        self.dugmeler()
+        self.yazilari_yenile()
         kok.after(100, self.dinle)
 
     # ---- pencerenin parçaları
 
-    def dugme(self, ana, yazi, komut, boyut=14):
-        d = tk.Button(ana, text=yazi, command=komut, font=("Segoe UI", boyut, "bold"), bg=MAVI,
+    def y(self, adi, /, **bilgi):
+        """Seçili dildeki yazıyı verir."""
+        return METIN[self.dil][adi].format(**bilgi)
+
+    def yazili(self, parca, ad):
+        """Parçayı, dil değişince yazısı yenilenecekler listesine ekler."""
+        self.yazilar.append((parca, ad))
+        return parca
+
+    def durum_yaz(self, adi, /, **bilgi):
+        self.son_durum = (adi, bilgi)
+        if adi == "d_bitti":
+            bilgi = self.sonuc_bilgisi(**bilgi)
+        self.durum.config(text=self.y(adi, **bilgi))
+
+    def sonuc_bilgisi(self, sekil, bayt):
+        sekil = f"{sekil:,}"
+        boyut = f"{bayt / 1e6:.2f} MB" if bayt >= 1e5 else f"{max(1, round(bayt / 1000))} KB"
+        if self.dil == "tr":
+            sekil, boyut = sekil.replace(",", "."), boyut.replace(".", ",")
+        return {"sekil": sekil, "boyut": boyut}
+
+    def dil_degis(self):
+        diller = list(METIN)
+        self.dil = diller[(diller.index(self.dil) + 1) % len(diller)]
+        self.yazilari_yenile()
+        self.ayarlari_sakla()
+
+    def yazilari_yenile(self):
+        self.kok.title(f"{self.y('baslik')} {SURUM}")
+        for parca, ad in self.yazilar:
+            parca.config(text=self.y(ad))
+        diller = list(METIN)
+        siradaki = diller[(diller.index(self.dil) + 1) % len(diller)]
+        self.d_dil.config(text=METIN[siradaki]["dil_adi"])
+        self.durum_yaz(self.son_durum[0], **self.son_durum[1])
+        self.dugmeler()
+        self.ciz_sonra(15)
+
+    def dugme(self, ana, ad, komut, boyut=14):
+        d = tk.Button(ana, text=ad, command=komut, font=("Segoe UI", boyut, "bold"), bg=MAVI,
                       fg="white", activebackground="#4b86f5", activeforeground="white",
                       disabledforeground="#8a92a3", relief="flat", bd=0, highlightthickness=0,
                       padx=boyut + 2, pady=boyut // 2)
         d.pack(side="left", padx=(0, 8))
-        return d
+        return self.yazili(d, ad) if ad in METIN["tr"] else d
 
     def ayar_paneli(self, ana):
         panel = tk.Frame(ana, bg=PANEL, padx=14, pady=8)
         panel.pack(side="left", fill="y", padx=(0, 12))
-        tk.Label(panel, text="Hazır ayarlar", bg=PANEL, fg=YAZI,
-                 font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(0, 4))
+        self.yazili(tk.Label(panel, bg=PANEL, fg=YAZI, font=("Segoe UI", 14, "bold")),
+                    "hazir_ayarlar").pack(anchor="w", pady=(0, 4))
         izgara = tk.Frame(panel, bg=PANEL)
         izgara.pack(fill="x")
         self.hazir_dugmeler = {}
         for i, ad in enumerate(HAZIR_AYARLAR):
             izgara.columnconfigure(i % 2, weight=1, uniform="hazir")
-            d = tk.Button(izgara, text=ad, font=("Segoe UI", 12, "bold"), fg="white", bg=GRI,
+            d = tk.Button(izgara, font=("Segoe UI", 12, "bold"), fg="white", bg=GRI,
                           activebackground="#4b86f5", activeforeground="white", relief="flat",
                           bd=0, highlightthickness=0, pady=6,
                           command=lambda ad=ad: self.ayar_koy(HAZIR_AYARLAR[ad]))
             d.grid(row=i // 2, column=i % 2, sticky="ew", padx=3, pady=3)
-            self.hazir_dugmeler[ad] = d
+            self.hazir_dugmeler[ad] = self.yazili(d, "h_" + ad)
 
         self.ayar = {}
-        self.kaydirac(panel, "sadelik", "Sadelik", "Sağa: sade   Sola: detaylı")
-        self.kaydirac(panel, "renk", "Renk sayısı", "En fazla kaç renk olsun")
-        self.kaydirac(panel, "leke", "Leke temizleme", "Sağa: küçük noktalar silinir")
-        self.kaydirac(panel, "kenar", "Kenar temizleme", "Tırtıklı kenarları düzeltir")
+        for ad in SINIR:
+            self.kaydirac(panel, ad)
 
-    def kaydirac(self, ana, ad, baslik, aciklama):
+    def kaydirac(self, ana, ad):
         self.ayar[ad] = tk.IntVar(value=VARSAYILAN[ad])
         self.ayar[ad].trace_add("write", lambda *_: self.hazirlari_boya())
-        tk.Label(ana, text=baslik, bg=PANEL, fg=YAZI,
-                 font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(8, 0))
+        self.yazili(tk.Label(ana, bg=PANEL, fg=YAZI, font=("Segoe UI", 14, "bold")),
+                    "a_" + ad).pack(anchor="w", pady=(8, 0))
         tk.Scale(ana, from_=SINIR[ad][0], to=SINIR[ad][1], orient="horizontal",
                  variable=self.ayar[ad], length=260, width=18, bg=PANEL, fg=YAZI,
                  troughcolor=ZEMIN, activebackground=MAVI, highlightthickness=0, bd=0,
                  font=("Segoe UI", 12)).pack(anchor="w")
-        tk.Label(ana, text=aciklama, bg=PANEL, fg=SOLUK,
-                 font=("Segoe UI", 11)).pack(anchor="w")
+        self.yazili(tk.Label(ana, bg=PANEL, fg=SOLUK, font=("Segoe UI", 11)),
+                    f"a_{ad}_not").pack(anchor="w")
 
     def resim_paneli(self, ana):
         sag = tk.Frame(ana, bg=ZEMIN)
@@ -391,18 +569,18 @@ class Program:
         arac.pack(fill="x", padx=5, pady=(0, 4))
         self.d_uzak = self.dugme(arac, "−", lambda: self.yakinlastir(1 / 1.5), 13)
         self.d_yakin = self.dugme(arac, "+", lambda: self.yakinlastir(1.5), 13)
-        self.d_sigdir = self.dugme(arac, "Tamamını Göster", self.sigdir, 12)
-        self.d_kutu = self.dugme(arac, KUTU_YAZI, self.kutu_modu_degis, 12)
-        self.d_kutu_sil = self.dugme(arac, "Kutuları Sil", self.kutulari_sil, 12)
+        self.d_sigdir = self.dugme(arac, "sigdir", self.sigdir, 12)
+        self.d_kutu = self.dugme(arac, "kutu", self.kutu_modu_degis, 12)
+        self.d_kutu_sil = self.dugme(arac, "kutu_sil", self.kutulari_sil, 12)
 
         resimler = tk.Frame(sag, bg=ZEMIN)
         resimler.pack(fill="both", expand=True)
         resimler.rowconfigure(1, weight=1)
         self.tuval = []
-        for i, ad in enumerate(("Önce", "Sonra")):
+        for i, ad in enumerate(("once", "sonra")):
             resimler.columnconfigure(i, weight=1, uniform="resim")
-            tk.Label(resimler, text=ad, bg=ZEMIN, fg=YAZI,
-                     font=("Segoe UI", 14, "bold")).grid(row=0, column=i)
+            self.yazili(tk.Label(resimler, bg=ZEMIN, fg=YAZI, font=("Segoe UI", 14, "bold")),
+                        ad).grid(row=0, column=i)
             t = tk.Canvas(resimler, bg=PANEL, highlightthickness=0, width=200, height=200)
             t.grid(row=1, column=i, sticky="nsew", padx=5)
             t.bind("<Configure>", lambda _o: self.ciz_sonra(120))
@@ -428,9 +606,9 @@ class Program:
         ayarla(self.d_kutu, var and bos)
         ayarla(self.d_kutu_sil, bool(self.kutular) and bos)
         if self.kutu_modu:
-            self.d_kutu.config(bg=SARI, fg="#1b1e27", text="Önce resmine kutu çiz")
+            self.d_kutu.config(bg=SARI, fg="#1b1e27", text=self.y("kutu_acik"))
         else:
-            self.d_kutu.config(fg="white", text=KUTU_YAZI)
+            self.d_kutu.config(fg="white", text=self.y("kutu"))
         for t in getattr(self, "tuval", []):
             t.config(cursor="crosshair" if self.kutu_modu and t is self.tuval[0] else "")
 
@@ -460,12 +638,15 @@ class Program:
         if not isinstance(veri, dict):
             veri = {}
         self.ayar_koy(veri)
+        if veri:  # 2.0 sürümünde dil seçimi yoktu ve program hep Türkçeydi
+            dil = veri.get("dil", "tr")
+            self.dil = dil if isinstance(dil, str) and dil in METIN else self.dil
         self.klasor = str(veri.get("klasor", ""))
         self.hazirlari_boya()
 
     def ayarlari_sakla(self):
         veri = {ad: d.get() for ad, d in self.ayar.items()}
-        veri["klasor"] = self.klasor
+        veri["klasor"], veri["dil"] = self.klasor, self.dil
         try:
             AYAR_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
             AYAR_DOSYASI.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
@@ -474,7 +655,7 @@ class Program:
 
     def kapat(self):
         if self.svg is not None and self.kayitli is None and not messagebox.askyesno(
-                "Kaydedilmedi", "Son çevirdiğin SVG'yi kaydetmedin.\nYine de kapatılsın mı?"):
+                self.y("kapat_baslik"), self.y("kapat")):
             return
         self.ayarlari_sakla()
         self.kok.destroy()
@@ -483,9 +664,10 @@ class Program:
 
     def sec(self):
         yol = filedialog.askopenfilename(
-            title="Çevrilecek resmi seç",
+            title=self.y("p_sec"),
             initialdir=self.klasor if os.path.isdir(self.klasor) else None,
-            filetypes=[("Resimler", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Tüm dosyalar", "*.*")])
+            filetypes=[(self.y("p_resimler"), "*.png *.jpg *.jpeg *.webp *.bmp"),
+                       (self.y("p_hepsi"), "*.*")])
         if yol:
             self.yukle(yol)
 
@@ -493,14 +675,14 @@ class Program:
         try:
             resim = resim_ac(yol)
         except Exception as hata:
-            messagebox.showerror("Resim açılamadı", f"Bu dosya resim olarak açılamadı.\n\n{hata}")
+            messagebox.showerror(self.y("acilmadi_baslik"), self.y("acilmadi", hata=hata))
             return
         self.yol, self.resim = Path(yol), resim
         self.klasor = str(self.yol.parent)
         self.sonuc = self.svg = self.hazir = self.kayitli = None
         self.kutular, self.kutu_modu = [], False
         self.gorunumu_sifirla()
-        self.durum.config(text=f"{self.yol.name} hazır. Şimdi Çevir düğmesine bas.")
+        self.durum_yaz("d_hazir", ad=self.yol.name)
         self.dugmeler()
         self.ciz()
 
@@ -520,7 +702,7 @@ class Program:
             self.kuyruk.put(("durum", yazi))
         try:
             if self.hazir is None or self.hazir_kenar != ayar["kenar"]:
-                bildir("Resim hazırlanıyor, ilk seferde biraz sürer...")
+                bildir("d_hazirlik")
                 self.hazir = hazirla(resim, ayar["kenar"], bildir)
                 self.hazir_kenar = ayar["kenar"]
             self.kuyruk.put(("bitti", cevir(resim.size, self.hazir, ayar, kutular, bildir)))
@@ -532,7 +714,7 @@ class Program:
             while True:
                 tur, veri = self.kuyruk.get_nowait()
                 if tur == "durum":
-                    self.durum.config(text=veri)
+                    self.durum_yaz(veri)
                     continue
                 self.mesgul = False
                 self.cubuk.stop()
@@ -540,16 +722,11 @@ class Program:
                 if tur == "bitti":
                     self.svg, self.sonuc, sekil = veri
                     self.kayitli = None
-                    bayt = len(self.svg.encode("utf-8"))
-                    sekil = f"{sekil:,}".replace(",", ".")
-                    boyut = (f"{bayt / 1e6:.2f} MB".replace(".", ",") if bayt >= 1e5
-                             else f"{max(1, round(bayt / 1000))} KB")
-                    self.durum.config(text=f"Bitti: {sekil} şekil, {boyut}. "
-                                           "Beğendiysen SVG Kaydet düğmesine bas.")
+                    self.durum_yaz("d_bitti", sekil=sekil, bayt=len(self.svg.encode("utf-8")))
                     self.ciz()
                 else:
-                    self.durum.config(text="Bir hata oldu.")
-                    messagebox.showerror("Hata", veri[-1500:])
+                    self.durum_yaz("d_hata")
+                    messagebox.showerror(self.y("hata"), veri[-1500:])
                 self.dugmeler()
         except queue.Empty:
             pass
@@ -557,38 +734,37 @@ class Program:
 
     def kaydet(self):
         hedef = filedialog.asksaveasfilename(
-            title="SVG dosyasını kaydet", defaultextension=".svg",
-            initialdir=self.yol.parent, initialfile=self.yol.stem + "_sade.svg",
-            filetypes=[("SVG dosyası", "*.svg")])
+            title=self.y("p_kaydet"), defaultextension=".svg",
+            initialdir=self.yol.parent, initialfile=self.yol.stem + self.y("ek") + ".svg",
+            filetypes=[(self.y("p_svg"), "*.svg")])
         if not hedef:
             return
         try:
             Path(hedef).write_text(self.svg, encoding="utf-8")
         except OSError as hata:
-            messagebox.showerror("Kaydedilemedi", str(hata))
+            messagebox.showerror(self.y("kaydedilemedi"), str(hata))
             return
         self.kayitli = hedef
-        self.durum.config(text=f"Kaydedildi: {hedef}")
+        self.durum_yaz("d_kaydedildi", yol=hedef)
         self.dugmeler()
 
     def ac(self):
         try:
             os.startfile(self.kayitli)
         except (OSError, AttributeError) as hata:
-            messagebox.showerror("Açılamadı", str(hata))
+            messagebox.showerror(self.y("dosya_acilmadi"), str(hata))
 
     # ---- koruma kutuları
 
     def kutu_modu_degis(self):
         self.kutu_modu = not self.kutu_modu
         if self.kutu_modu:
-            self.durum.config(text="Soldaki resimde, detaylı kalsın istediğin yerin "
-                                   "(mesela yüzün) üstüne fareyle kutu çiz.")
+            self.durum_yaz("d_kutu_modu")
         self.dugmeler()
 
     def kutulari_sil(self):
         self.kutular = []
-        self.durum.config(text="Kutular silindi. Yeni sonuç için Çevir düğmesine bas.")
+        self.durum_yaz("d_kutu_silindi")
         self.dugmeler()
         self.ciz()
 
@@ -678,7 +854,7 @@ class Program:
         if kutu[2] - kutu[0] > 0.01 and kutu[3] - kutu[1] > 0.01:
             self.kutular.append(kutu)
             self.kutu_modu = False
-            self.durum.config(text="Kutu eklendi, orası detaylı kalacak. Çevir düğmesine bas.")
+            self.durum_yaz("d_kutu_eklendi")
         self.dugmeler()
         self.ciz()
 
@@ -698,7 +874,7 @@ class Program:
         self.fotolar = []
         if self.resim is not None:
             self.ortala()
-        bos_yazi = ("Resim burada görünecek", "Sonuç burada görünecek")
+        bos_yazi = (self.y("bos_once"), self.y("bos_sonra"))
         for t, im, yazi in zip(self.tuval, (self.resim, self.sonuc), bos_yazi):
             en, boy = t.winfo_width(), t.winfo_height()
             t.delete("all")

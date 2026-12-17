@@ -9,6 +9,7 @@ Bu liste plandır, söz değildir. Sıra ve içerik değişebilir.
 - [x] Yakınlaştırma ve resimde gezinme
 - [x] Hazır ayarlar ve son ayarları hatırlama
 - [x] Yüzü Koru kutuları
+- [x] İngilizce dil seçeneği
 
 ## Sıradakiler
 

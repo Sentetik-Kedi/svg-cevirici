@@ -1,5 +1,7 @@
 # SVG Çevirici
 
+**Türkçe** | [English](README.en.md)
+
 Resimleri sade, düz renkli ve gerçek vektör SVG dosyasına çeviren ücretsiz Windows programı.
 
 PNG, JPG, WebP ve BMP açar. Yakın tonlu bölgeleri birleştirdiği için on binlerce küçük parça yerine az sayıda, düzenlemesi kolay şekil üretir. Çevirme işlemi kendi bilgisayarında yapılır, program internete bağlanmaz.
@@ -12,6 +14,7 @@ PNG, JPG, WebP ve BMP açar. Yakın tonlu bölgeleri birleştirdiği için on bi
 - Hazır ayarlar: Çizgi Roman, Detaylı, Çok Sade, Logo
 - **Yüzü Koru:** Kutu çizdiğin yer detaylı kalır, gerisi sadeleşir
 - Sadelik, renk sayısı, leke ve kenar temizleme ayarları
+- Türkçe ve İngilizce: sağ üstteki düğmeyle değişir
 - Son kullandığın ayarları hatırlar
 
 ## Kurulum
